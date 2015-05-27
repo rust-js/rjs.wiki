@@ -181,9 +181,9 @@ Function blocks and `catch` blocks that create a thick scope have the following 
 
 # The `arguments` variable
 
-Normally arguments are accessed using the `Load/StoreArg` instruction. However, when the `arguments` variable is used, an arguments object must be created.
+Normally arguments are accessed using the `Load/StoreParam` instruction. However, when the `arguments` variable is used, an arguments object must be created.
 
-The arguments object is created using the `CreateArguments` instruction. This instruction has a count parameter that it uses to build the arguments object by loading the arguments in the same way `Load/StoreArg` does. The result of this instruction is stored in the correct location (see below).
+The arguments object is created using the `CreateArguments` instruction. This instruction has a count parameter that it uses to build the arguments object by loading the arguments in the same way `Load/StoreParam` does. The result of this instruction is stored in the correct location (see below).
 
 Normally the `arguments` variable is a normal local variable, with the following exceptions:
 
