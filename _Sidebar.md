@@ -1,3 +1,3 @@
-[[Home]]  
-[[Technical Design]]  
-&nbsp;&nbsp;&nbsp;&nbsp;[[Scopes (TD)]]  
+* [[Home]]
+* [[Technical Design]]
+  * [[Scopes (TD)]]
