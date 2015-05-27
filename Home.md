@@ -1,0 +1,1 @@
+Welcome to the rjs wiki, a Rust implementation of a JavaScript engine.
