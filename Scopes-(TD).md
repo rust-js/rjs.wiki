@@ -65,9 +65,10 @@ Thin scopes are far better optimized then thick scopes. When a variable resolves
 
 # Resolving variables
 
-The are four modes in which a variable is implemented:
+The are five modes in which a variable is implemented:
 
 * Local: A simple local variable that is placed on the stack;
+* Argument: An argument to a function;
 * Lifted: A variable that resolves to a thin scope. This resolves to the depth at which the scope is located and an index into the scope;
 * Global: A property on the global object;
 * Scoped: A property on a thick scope.
@@ -92,13 +93,13 @@ The algorithm the local resolver implements works as follows:
 * Global variables always have the global mode; otherwise
 * If the current scope has an `eval` call or a `with` statement, it is marked as building a thick scope. All parent scopes are also marked as building a thick scope to ensure that the complete chain is built;
 * For every variable, iterate over all blocks and find the variable;
-  * If the variable resolves to a block in the current scope, it's a local variable;
+  * If the variable resolves to a block in the current scope, it's a local or argument variable;
   * If the variable resolved to a block in a higher scope:
     * If the scope is the global scope, the variable has the global mode;
     * If the scope is marked as building a thick scope, the variable is a scoped variable and the current scope is marked as taking a thick scope. All intermediate levels are marked as building and taking a thick scope;
-    * Otherwise the variable is a lifted variable, the scope the variable is resolved against is marked as building a thin scope and the current scope is marked as taking a thin scope. All intermediate levels are marked as building and taking a thin scope;
+    * Otherwise the variable is a lifted variable, the scope the variable is resolved against is marked as building a thin scope and the current scope is marked as taking a thin scope. All intermediate levels are marked as building and taking a thin scope. When the resolved variable is an argument, the function prolog will move the contents of the variable into the scope. If the argument is part of a full `arguments` instance, the `arguments` instance is copied into the scope instead;
 * At the end of a scope, a check is done to see whether the scope builds a thick scope. If so, a second pass is done over all first level nested scopes:
-  * If the nested scope is marked as taking a thin scope, it is changed as taking a thick scope. If it is marked as building a thin scope, it is marked as building a thick scope and the algorithm recurses into that scope. (Note that it cannot be marked as building a thick scope). The example below shows when this happens:
+  * If the nested scope is marked as taking a thin scope, it is changed as taking a thick scope. If it is marked as building a thin scope, it is marked as building a thick scope and the algorithm recurses into that scope. (Note that it cannot be marked as building a thick scope.) The example below shows when this happens:
 
 ```js
 function f() {
@@ -117,3 +118,63 @@ function f() {
 ```
 
 If a scope changes from building a thin scope to building a thick scope, this invalidates all previously resolved variables. When this happens, the mode of all variables in that scope is changed to scoped.
+
+# Accessing variables
+
+The implementation of the five different variable modes is as follows:
+
+* Global variables are implemented as a `Load/StoreName` on the global object;
+* Local variables are stored and loaded on the stack;
+* Argument variables are stored and loaded from the passed arguments;
+* Lifted variables are implemented as follows:
+  * The current scope is loaded;
+  * It is replaced with the parent scope for `depth - 1` iterations;
+  * The variable resolves to an index into the array of the found scope;
+* Scoped variables are implemented as follows:
+  * The current scope is loaded;
+  * The scope object is loaded;
+  * A check is done whether that object has the variable name;
+    * If so, that object is used as an argument to `Load/StoreName`;
+    * Otherwise the search is restarted with the parent scope. Note that the global object is not checked explicitly because the scope chain always terminates in the global scope. If this algorithm doesn't find the variable, it becomes a `ReferenceError` on load and a store on the global object on store.
+
+# Scopes on functions
+
+When a function that takes a scope is loaded, the current scope is passed onto that function. To implement this, there are to modes in which a function can be loaded:
+
+* `LoadFunction` loads a function that does not take a scope;
+* `LoadScopedFunction` loads a function that does take a scope.
+
+# `eval` calls
+
+Direct `eval` calls (i.e. the exact `eval('...')` expression) have access to the current lexical scope. To implement this, there are two modes in which a call can be done:
+
+* `Call` implements a call that does not take a scope;
+* `ScopedCall` implements a call that does take a scope. Note that this must still check whether the called function resolves to `global.eval`. Only then is the scope passed.
+
+# Creating scopes
+
+How a scope is created depends on whether it's a thin or thick scope.
+
+## Thin scopes
+
+When a function builds a thin scope, the prolog of the function creates the scope instance. This is not part of the instruction set but part of the interpreter/code generator for the function.
+
+## Thick scopes
+
+Function blocks and `catch` blocks that create a thick scope have the following instructions added:
+
+* `EnterScope` builds a new scope;
+  * The parent scope is set to the current scope. An implicit global scope is always present. This means that the parent scope will never be `null`;
+  * The scope object is initialized to a new object (hash table) that has prototype set to `null`;
+  * The current scope is replaced with the new one;
+  * To initialize the scope:
+    * If this scope is at the function level, and the function has arguments, they are copied to the new scope;
+    * If this scope is at the `catch` level, the exception variable is copied to the new scope;
+* `LeaveScope` replaces the current scope with the parent scope. Note that this instruction is in a `finally` block that starts after the `EnterScope` instruction.
+
+`with` blocks have the following instructions added:
+
+* `EnterWithScope` builds a new scope:
+  * The parent scope is set to the current scope, which is the function scope or a nested `with` or `catch` scope;
+  * The scope object is initialized to the object passed to the with statement;
+* `LeaveScope` (see above).
