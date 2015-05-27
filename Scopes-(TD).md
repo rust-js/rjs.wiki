@@ -178,3 +178,14 @@ Function blocks and `catch` blocks that create a thick scope have the following 
   * The parent scope is set to the current scope, which is the function scope or a nested `with` or `catch` scope;
   * The scope object is initialized to the object passed to the with statement;
 * `LeaveScope` (see above).
+
+# The `arguments` variable
+
+Normally arguments are accessed using the `Load/StoreArg` instruction. However, when the `arguments` variable is used, an arguments object must be created.
+
+The arguments object is created using the `CreateArguments` instruction. This instruction has a count parameter that it uses to build the arguments object by loading the arguments in the same way `Load/StoreArg` does. The result of this instruction is stored in the correct location (see below).
+
+Normally the `arguments` variable is a normal local variable, with the following exceptions:
+
+* If an argument is closed over, the `arguments` variable becomes a variable on the scope. Access to these variables are then done in the same way as that arguments are accessed on the `arguments` object normally, instead that the arguments object is loaded from the closure;
+* When the scope has a thick scope, the `arguments` variable becomes a property on the lexical scope object. However, this is not accessed as the rest of the properties are. Accesses to the `arguments` variable by definition resolves to the `arguments` variable in the current scope. Instead, this variable is loaded by a special `LoadScopedArguments` instruction. This instruction takes the depth at which the `arguments` variable is found. This is used to walk the scope chain to find the correct place to load the arguments variable from. The correct arguments object is then loaded from that scope.
