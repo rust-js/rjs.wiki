@@ -65,3 +65,55 @@ Thin scopes are far better optimized then thick scopes. When a variable resolves
 
 # Resolving variables
 
+The are four modes in which a variable is implemented:
+
+* Local: A simple local variable that is placed on the stack;
+* Lifted: A variable that resolves to a thin scope. This resolves to the depth at which the scope is located and an index into the scope;
+* Global: A property on the global object;
+* Scoped: A property on a thick scope.
+
+The local resolver implements the algorithm that detects the mode of a variable. The local resolver has two tasks:
+
+* Detect the mode of a specific variable;
+* Detect the scope mode of a function.
+
+There are three types of blocks that local resolver work with:
+
+* Function blocks form a root where variables are allocated;
+* Catch blocks introduce a new lexical scope for the exception variable;
+* `with` blocks introduce a new lexical scope for the object passed to the `with` statement.
+
+Note that ES6 introduces a fourth block for `let` variables. This currently is not implemented in rjs.
+
+The algorithm above has the concept of blocks and scopes. Blocks are the three different types of blocks described above. Scopes are functions. However, the global scope is an exception to this. In the global scope, `catch` and `with` blocks behave as they were part of a function. However, the function block is not part of the global scope. So, when the below algorithm references a scope, this is either a function or the global scope except for the actual global scope (so nested `catch` or `with` blocks).
+
+The algorithm the local resolver implements works as follows:
+
+* Global variables always have the global mode; otherwise
+* If the current scope has an `eval` call or a `with` statement, it is marked as building a thick scope. All parent scopes are also marked as building a thick scope to ensure that the complete chain is built;
+* For every variable, iterate over all blocks and find the variable;
+  * If the variable resolves to a block in the current scope, it's a local variable;
+  * If the variable resolved to a block in a higher scope:
+    * If the scope is the global scope, the variable has the global mode;
+    * If the scope is marked as building a thick scope, the variable is a scoped variable and the current scope is marked as taking a thick scope. All intermediate levels are marked as building and taking a thick scope;
+    * Otherwise the variable is a lifted variable, the scope the variable is resolved against is marked as building a thin scope and the current scope is marked as taking a thin scope. All intermediate levels are marked as building and taking a thin scope;
+* At the end of a scope, a check is done to see whether the scope builds a thick scope. If so, a second pass is done over all first level nested scopes:
+  * If the nested scope is marked as taking a thin scope, it is changed as taking a thick scope. If it is marked as building a thin scope, it is marked as building a thick scope and the algorithm recurses into that scope. (Note that it cannot be marked as building a thick scope). The example below shows when this happens:
+
+```js
+function f() {
+  var a = 1;
+  function g() {
+    // a is marked as lifted and f as building a thin scope.
+    a += 1;
+  }
+  function h() {
+    // a is marked as scoped and f as building a thick scope.
+    with ({ b: 2 }) {
+      a += 1;
+    }
+  }
+}
+```
+
+If a scope changes from building a thin scope to building a thick scope, this invalidates all previously resolved variables. When this happens, the mode of all variables in that scope is changed to scoped.
