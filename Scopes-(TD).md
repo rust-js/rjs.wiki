@@ -185,9 +185,9 @@ Function blocks and `catch` blocks that create a thick scope have the following 
 
 Normally arguments are accessed using the `Load/StoreParam` instruction. However, when the `arguments` variable is used, an arguments object must be created.
 
-The arguments object is created using the `CreateArguments` instruction. This instruction has a count parameter that it uses to build the arguments object by loading the arguments in the same way `Load/StoreParam` does. The result of this instruction is stored in the correct location (see below).
-
 Normally the `arguments` variable is a normal local variable, with the following exceptions:
 
 * If an argument is closed over, the `arguments` variable becomes a slot on the scope. Access to these variables are then done in the same way as that arguments are accessed on the `arguments` object normally, instead that the arguments object is loaded from the closure;
 * When the scope has a thick scope, the `arguments` variable becomes index two of the scope. The `arguments` variable is special in that it cannot be accessed directly in scopes other than the scope the `arguments` variable belongs to. Because of this, it cannot be added as a variable to the scope object. This is solved by allocating a dedicated index for the `arguments` variable in the thick scope object. Accessing the `arguments` variable is done using the `LoadScopedArguments` instruction. This instruction has a depth parameter that specifies at what depth the scope is located that has the `arguments` variable. This instruction iterates over the parents until it finds the scope with the `arguments` variable and reads index two from this scope.
+
+The arguments object is created using the `CreateArguments` instruction. This instruction takes the arguments off of the stack and initializes an arguments object with it. This instruction has a parameter specifying how the arguments object needs to be stored. For `arguments` variables that are stored in a local variable or lifted variable, the arguments object is pushed onto the stack and the next instruction stores the object in the same way normal values are stored. For thick scopes, the parameter specifies that the result needs to be stored in the thick scope object. The instruction will then put the result in the second index of the thick scope object.
