@@ -57,7 +57,9 @@ The `JsScope` struct implements closures in rjs. The `JsScope` struct is impleme
 
 * `[0]`: The parent `JsScope` if there is one; `JsUndefined` otherwise. This is used to link one scope to another;
 * `[1]`: The object for the current scope; `JsUndefined` otherwise. This is used to implement thick scopes and references either the object passed to the `with` statement or the object that implements the lexical scope;
-* `[2..]`: Slots for local variables for normal closures.
+* The contents of the remainder of the array depend on the type of slot:
+  * `[2..]` for thin slots: Slots for local variables for normal closures;
+  * `[2]` for thick slots: The `arguments` object if there is one.
 
 Think scopes have the first index set to the parent scope, if there is one; the second index empty and use the remainder to implement slots for lifted (closed over) variables. Thick scopes have the first index set to the parent scope, if there is one; the second index set to the `with` object or the lexical scope and always have just these two entries. Thick scopes always end in the global scope. This is a `JsScope` instance that has `parent` set to `null` and has the global object as the current scope.
 
@@ -187,5 +189,5 @@ The arguments object is created using the `CreateArguments` instruction. This in
 
 Normally the `arguments` variable is a normal local variable, with the following exceptions:
 
-* If an argument is closed over, the `arguments` variable becomes a variable on the scope. Access to these variables are then done in the same way as that arguments are accessed on the `arguments` object normally, instead that the arguments object is loaded from the closure;
-* When the scope has a thick scope, the `arguments` variable becomes a property on the lexical scope object. However, this is not accessed as the rest of the properties are. Accesses to the `arguments` variable by definition resolves to the `arguments` variable in the current scope. Instead, this variable is loaded by a special `LoadScopedArguments` instruction. This instruction takes the depth at which the `arguments` variable is found. This is used to walk the scope chain to find the correct place to load the arguments variable from. The correct arguments object is then loaded from that scope.
+* If an argument is closed over, the `arguments` variable becomes a slot on the scope. Access to these variables are then done in the same way as that arguments are accessed on the `arguments` object normally, instead that the arguments object is loaded from the closure;
+* When the scope has a thick scope, the `arguments` variable becomes index two of the scope. The `arguments` variable is special in that it cannot be accessed directly in scopes other than the scope the `arguments` variable belongs to. Because of this, it cannot be added as a variable to the scope object. This is solved by allocating a dedicated index for the `arguments` variable in the thick scope object. Accessing the `arguments` variable is done using the `LoadScopedArguments` instruction. This instruction has a depth parameter that specifies at what depth the scope is located that has the `arguments` variable. This instruction iterates over the parents until it finds the scope with the `arguments` variable and reads index two from this scope.
