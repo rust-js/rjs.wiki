@@ -1,4 +1,4 @@
-As much of the standard library of `rjs` is implemented in JavaScript. To make it easier to implement polyfills, the cast expression has been added to the language. This feature is only available for setup code and cannot be enabled via a public API.
+As much of the standard library of `rjs` is implemented in JavaScript. To make it easier to implement the standard library as polyfills, the cast expression has been added to the language. This feature is only available for setup code and cannot be enabled via a public API.
 
 The cast operator has as the following grammar
 
@@ -7,7 +7,7 @@ cast_expr ::= '(' type ')' expr ;
 
 type ::=
     'sprim'  // ToPrimitive with String as the hint
-  | 'nprim'  // ToPrimitive with Number as th ehint
+  | 'nprim'  // ToPrimitive with Number as the hint
   | 'prim'   // ToPrimitive without a hint
   | 'bool'   // ToBoolean
   | 'number' // ToNumber
