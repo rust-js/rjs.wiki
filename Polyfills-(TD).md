@@ -4,16 +4,17 @@ The cast operator has as the following grammar
 
 ```
 cast_expr ::= '(' type ')' expr ;
+
 type ::=
-    'sprim' // ToPrimitive with String as the hint
-  | 'nprim' // ToPrimitive with Number as th ehint
-  | 'prim' // ToPrimitive without a hint
-  | 'bool' // ToBoolean
+    'sprim'  // ToPrimitive with String as the hint
+  | 'nprim'  // ToPrimitive with Number as th ehint
+  | 'prim'   // ToPrimitive without a hint
+  | 'bool'   // ToBoolean
   | 'number' // ToNumber
-  | 'int' // ToInteger
-  | 'i32' // ToInt32
-  | 'u32' // ToUint32
-  | 'u16' // ToUint16
+  | 'int'    // ToInteger
+  | 'i32'    // ToInt32
+  | 'u32'    // ToUint32
+  | 'u16'    // ToUint16
   | 'string' // ToString
   | 'object' // ToObject
   ;
