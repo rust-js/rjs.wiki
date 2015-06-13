@@ -1,4 +1,4 @@
-As much of the standard library of rjs is implemented in JavaScript. To make it easier to implement polyfills, the cast expression has been added to the language. This feature is only available for setup code and cannot be enabled via a public API.
+As much of the standard library of `rjs` is implemented in JavaScript. To make it easier to implement polyfills, the cast expression has been added to the language. This feature is only available for setup code and cannot be enabled via a public API.
 
 The cast operator has as the following grammar
 
