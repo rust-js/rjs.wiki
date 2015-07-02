@@ -20,7 +20,7 @@ in which the different parts will be implemented, but it may change.
   phase is to implement a basic JIT compilation that takes the current byte code
   as input and generates what roughly comes down to what the interpreter currently
   does. This means that there will be no/very limited optimization done at this phase.
-  The current proposal is to use the LibJIT code generator as a basis for the JIT
+  The current proposal is to use the libjit code generator as a basis for the JIT
   compiler, possible providing the code generator as a separate, reusable crate.
 - [ ] **A fully conforming regular expression implementation.** Instead of trying to adapt
   the Rust regular expression implementation, we should create our own. This has the
