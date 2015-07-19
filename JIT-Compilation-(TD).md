@@ -2,3 +2,10 @@
 
 * [[JIT Compilation: Fast (TD)]]
 * [[JIT Compilation: Slow (TD)]] (scheduled for a future release)
+
+# Global data
+
+JIT compiled functions need access to some global data. For this purpose, a struct is kept with globally available information. This struct contains the following data:
+
+* `[0] env`: A pointer to the `JsEnv` instance;
+* `[1] thrown`: The in flight exception, if any.
