@@ -40,3 +40,16 @@ These methods have the following calling convention:
 The first position of the `args` array is also used for the return value. This means that when `argc` is `0`, the length of the `args` array is still one to accommodate the return value.
 
 The result of a function is a Boolean specifying whether the function completed successfully. If this is set to false, the exception in flight will be assigned to the global data.
+
+# Stack layout
+
+The stack layout for a fast JIT compiled function is as follows:
+
+* `[0] EBP`: The previous base stack pointer;
+* `[1] metadata`: A pointer to the meta data associated with the function. This metadata describes the stack layout and exception frame map of the function;
+* `[2...n + 2] locals`: Local and temporary variables. These are instances of the `JsRawValue` struct and used by the GC to find roots;
+* `[n + 2...] temporaries`: Temporaries used by running code. These are not rooted and not walked by the GC. These can be `JsRawValue` instances or other types.
+
+The metadata describes the number of locals and temporaries that are on the stack. Everything beyond this number of locals and temporaries are not walked by the GC. The stack can contain both JIT'ed methods and native methods.
+
+**TODO: Decide on an algorithm to differentiate between JIT'ed and native methods.**
