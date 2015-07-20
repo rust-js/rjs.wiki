@@ -52,4 +52,6 @@ The stack layout for a fast JIT compiled function is as follows:
 
 The metadata describes the number of locals and temporaries that are on the stack. Everything beyond this number of locals and temporaries are not walked by the GC. The stack can contain both JIT'ed methods and native methods.
 
+The space for locals and temporaries is zeroed at the start of the function. This is to make sure that the GC does not read garbage. Sometimes values will also be zeroed while the function is running. This is to make sure that objects are not kept on the stack (i.e. rooted) too long.
+
 **TODO: Decide on an algorithm to differentiate between JIT'ed and native methods.**
