@@ -16,7 +16,7 @@ The calling convention for JIT generated methods is as follows:
   * `[0] return`: Allocated space for the return value;
   * `[1] this`: The this value;
   * `[2] function`: The function being called;
-  * `[3..args + 3] arguments`: The arguments to the function.
+  * `[3...args + 3] arguments`: The arguments to the function.
 
 ### Result
 
@@ -33,7 +33,7 @@ These methods have the following calling convention:
 * `[0] globals`: A pointer to the global data (see [[JIT Compilation (TD)]]),
 * `[1] argc`: The number of arguments provided to the function;
 * `[2] args`: A pointer to the arguments provided to the function with the following layout:
-  * `[0..args] arguments`: The arguments to the function.
+  * `[0...args] arguments`: The arguments to the function.
 
 ### Result
 
